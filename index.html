@@ -191,6 +191,11 @@ body.hasbg .card,body.hasbg .stat,body.hasbg .tile,body.hasbg .week,body.hasbg .
 .banner h1{color:#fff}
 .avatar{width:var(--av,38px);height:var(--av,38px);border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--paper);background:var(--paper2)}
 .cover{height:clamp(110px,18vw,190px);border-radius:calc(var(--rs,1)*18px);background:center/cover no-repeat;margin-bottom:18px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.fbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:calc(var(--rs,1)*14px);border:1px solid var(--line);background:var(--paper);color:var(--ink);min-height:64px;font-weight:400;overflow:hidden}
+.fbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.25}
+.fbtn small{font-size:12px;color:var(--soft)}
+.fbtn.on{outline:2px solid var(--rose);outline-offset:1px;background:var(--roseBg)}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .sw{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border-radius:calc(var(--rs,1)*14px);border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:13px;min-height:0;cursor:pointer}
 .sw.on{outline:2px solid var(--rose);outline-offset:1px}
@@ -498,15 +503,20 @@ const PRESETS={
  gold:['Black and gold',{bg:'#121212',paper:'#1d1d1d',ink:'#f3ead7',rose:'#c9a35a',sage:'#8fae86'}],
  navy:['Navy',{bg:'#0f1b2d',paper:'#17263d',ink:'#e8eef7',rose:'#f2a65a',sage:'#7cc4b5'}]};
 const FONTS={
- 'Instrument Serif':['Instrument+Serif','serif'],'Playfair Display':['Playfair+Display:wght@400;700','serif'],'Cormorant Garamond':['Cormorant+Garamond:wght@500;700','serif'],'DM Serif Display':['DM+Serif+Display','serif'],'Lora':['Lora:wght@400;700','serif'],
- 'Pacifico':['Pacifico','cursive'],'Dancing Script':['Dancing+Script:wght@500;700','cursive'],'Great Vibes':['Great+Vibes','cursive'],'Caveat':['Caveat:wght@500;700','cursive'],
- 'DM Sans':['DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700','sans-serif'],'Poppins':['Poppins:wght@400;500;700','sans-serif'],'Quicksand':['Quicksand:wght@400;600;700','sans-serif'],'Nunito':['Nunito:wght@400;600;700','sans-serif'],'Montserrat':['Montserrat:wght@400;500;700','sans-serif'],'Comfortaa':['Comfortaa:wght@400;700','sans-serif']};
-const BODYF=['DM Sans','Poppins','Quicksand','Nunito','Montserrat','Comfortaa','Lora'];
+ 'Instrument Serif':['Instrument+Serif','serif','Elegant'],'Playfair Display':['Playfair+Display:wght@400;700','serif','Elegant'],'Cormorant Garamond':['Cormorant+Garamond:wght@500;700','serif','Elegant'],'DM Serif Display':['DM+Serif+Display','serif','Elegant'],'Libre Baskerville':['Libre+Baskerville:wght@400;700','serif','Elegant'],'Lora':['Lora:wght@400;700','serif','Elegant'],'Merriweather':['Merriweather:wght@400;700','serif','Elegant'],'Abril Fatface':['Abril+Fatface','serif','Bold'],
+ 'Pacifico':['Pacifico','cursive','Script'],'Dancing Script':['Dancing+Script:wght@500;700','cursive','Script'],'Great Vibes':['Great+Vibes','cursive','Script'],'Parisienne':['Parisienne','cursive','Script'],'Allura':['Allura','cursive','Script'],'Sacramento':['Sacramento','cursive','Script'],'Satisfy':['Satisfy','cursive','Script'],
+ 'Caveat':['Caveat:wght@500;700','cursive','Handwritten'],'Indie Flower':['Indie+Flower','cursive','Handwritten'],'Shadows Into Light':['Shadows+Into+Light','cursive','Handwritten'],'Amatic SC':['Amatic+SC:wght@400;700','cursive','Handwritten'],
+ 'Fredoka':['Fredoka:wght@400;600','sans-serif','Cute'],'Baloo 2':['Baloo+2:wght@400;600','sans-serif','Cute'],'Comfortaa':['Comfortaa:wght@400;700','sans-serif','Cute'],'Quicksand':['Quicksand:wght@400;600;700','sans-serif','Cute'],'Righteous':['Righteous','sans-serif','Bold'],'Bebas Neue':['Bebas+Neue','sans-serif','Bold'],
+ 'DM Sans':['DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700','sans-serif','Clean'],'Inter':['Inter:wght@400;500;700','sans-serif','Clean'],'Poppins':['Poppins:wght@400;500;700','sans-serif','Clean'],'Nunito':['Nunito:wght@400;600;700','sans-serif','Clean'],'Montserrat':['Montserrat:wght@400;500;700','sans-serif','Clean'],'Raleway':['Raleway:wght@400;600;700','sans-serif','Clean'],'Josefin Sans':['Josefin+Sans:wght@400;600','sans-serif','Clean']};
+const BODYF=['DM Sans','Inter','Poppins','Nunito','Montserrat','Raleway','Josefin Sans','Quicksand','Comfortaa','Fredoka','Baloo 2','Lora','Merriweather','Libre Baskerville','Playfair Display','Caveat','Indie Flower'];
+const fq=n=>FONTS[n]?FONTS[n][0]:encodeURIComponent(n).replace(/%20/g,'+');
+let previewLoaded=false;
+function loadPreviews(){if(previewLoaded)return;previewLoaded=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+Object.keys(FONTS).map(n=>'family='+FONTS[n][0].split(':')[0]).join('&')+'&text='+encodeURIComponent("AaBbCcSheila'sSpacegoodmrnithwy.,0123456789 ")+'&display=swap';document.head.appendChild(l)}
 const SIZES=[['0.92','Small'],['1','Normal'],['1.08','Large'],['1.16','Extra large']];
 const DDEF=()=>({preset:'default',colors:null,fh:'Instrument Serif',fb:'DM Sans',size:'1',rs:1,bg:'',glass:85,banner:'',avatar:'',covers:{},title:'',motto:''});
 const D_=()=>{S.design=Object.assign(DDEF(),S.design||{});S.design.covers=S.design.covers||{};return S.design};
 const loadedF=new Set(['Instrument Serif','DM Sans']);
-function loadFont(n){if(!FONTS[n]||loadedF.has(n))return;loadedF.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONTS[n][0]+'&display=swap';document.head.appendChild(l)}
+function loadFont(n){if(!n||loadedF.has(n))return;loadedF.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+fq(n)+'&display=swap';document.head.appendChild(l)}
 const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 function applyDesign(){
  const d=D_(),R=document.documentElement,st=R.style;
@@ -518,7 +528,7 @@ function applyDesign(){
  else keys.forEach(k=>st.removeProperty(k));
  const tb=$('#themeBtn');if(tb)tb.hidden=!!d.colors;
  loadFont(d.fh);loadFont(d.fb);
- st.setProperty('--fh','"'+d.fh+'",'+((FONTS[d.fh]||[])[1]||'serif'));st.setProperty('--fb','"'+d.fb+'",'+((FONTS[d.fb]||[])[1]||'sans-serif'));
+ st.setProperty('--fh','"'+d.fh+'",'+((FONTS[d.fh]||[])[1]||'serif'));st.setProperty('--fb','"'+d.fb+'",'+((FONTS[d.fb]||[])[1]||'sans-serif'));if(location.hash==='#design')loadPreviews();
  st.setProperty('--rs',String(d.rs));st.setProperty('--glass',d.glass+'%');
  const app=$('#app');if(app)app.style.zoom=d.size==='1'?'':d.size;
  const bi=$('#bgimg');if(d.bg){bi.hidden=false;bi.style.backgroundImage="url('"+d.bg+"')";document.body.classList.add('hasbg')}else{bi.hidden=true;bi.style.backgroundImage='';document.body.classList.remove('hasbg')}
@@ -545,8 +555,16 @@ V.design=()=>{const d=D_(),c=curColors(),pages=GBASE.flatMap(g=>g[2]).filter(k=>
  <div class="card stack"><h3>Text</h3>
  <div><label for="dTitle">App name</label><input id="dTitle" data-txt="title" value="${esc(d.title)}" placeholder="${esc(S.name)}'s Space"></div>
  <div><label for="dMotto">Line under your greeting</label><input id="dMotto" data-txt="motto" value="${esc(d.motto)}" placeholder="e.g. One day at a time."></div>
- <div class="row"><div><label for="dFh">Title font</label><select id="dFh" data-sel="fh">${Object.keys(FONTS).map(f=>`<option${f===d.fh?' selected':''}>${f}</option>`).join('')}</select></div><div><label for="dFb">Text font</label><select id="dFb" data-sel="fb">${BODYF.map(f=>`<option${f===d.fb?' selected':''}>${f}</option>`).join('')}</select></div></div>
- <div><label for="dSz">Text size</label><select id="dSz" data-sel="size">${SIZES.map(([v,l])=>`<option value="${v}"${v===d.size?' selected':''}>${l}</option>`).join('')}</select></div>
+ </div>
+ <div class="card stack" style="grid-column:1/-1"><h3>Fonts</h3><p class="muted">Tap a font to use it. The sample is written in that font.</p>
+ <div><b>Title font</b> <span class="muted">for headings and big text · now: ${esc(d.fh)}</span></div>
+ ${['Elegant','Script','Handwritten','Cute','Bold','Clean'].map(cat=>`<div><p class="muted" style="font-size:13px;margin:4px 0">${cat}</p><div class="fgrid">${Object.keys(FONTS).filter(f=>FONTS[f][2]===cat).map(f=>`<button type="button" class="fbtn${f===d.fh?' on':''}" data-a="dfont" data-k="fh" data-id="${esc(f)}"><span style="font-family:'${f}',${FONTS[f][1]};font-size:24px">${esc(S.name)}'s Space</span><small>${f}</small></button>`).join('')}</div></div>`).join('')}
+ <div style="margin-top:10px"><b>Text font</b> <span class="muted">for everything else · now: ${esc(d.fb)}</span></div>
+ <div class="fgrid">${BODYF.map(f=>`<button type="button" class="fbtn${f===d.fb?' on':''}" data-a="dfont" data-k="fb" data-id="${esc(f)}"><span style="font-family:'${f}',${FONTS[f][1]};font-size:16px">Good morning, ${esc(S.name)}. 123</span><small>${f}</small></button>`).join('')}</div>
+ <form id="fGf" class="row" style="align-items:end;border-top:1px solid var(--line);padding-top:12px"><div><label for="gfN">Any other Google Font</label><input id="gfN" placeholder="e.g. Lobster, Kalam, Sniglet" required></div><div><label for="gfK">Use it for</label><select id="gfK"><option value="fh">Titles</option><option value="fb">Text</option></select></div><button>Use font</button></form>
+ <p class="muted" style="font-size:13px">Browse all fonts at fonts.google.com and type the exact name.</p></div>
+ <div class="card stack"><h3>Text size</h3>
+ <div><label for="dSz">Size of all text</label><select id="dSz" data-sel="size">${SIZES.map(([v,l])=>`<option value="${v}"${v===d.size?' selected':''}>${l}</option>`).join('')}</select></div>
  <p style="font-family:var(--fh);font-size:32px;line-height:1.1;margin-top:6px">The quick brown fox</p><p>Preview of your text font, at your chosen size.</p></div>
  <div class="card stack"><h3>Shape</h3><div><label for="drs">Corner roundness</label><input id="drs" type="range" min="0" max="2" step="0.1" value="${d.rs}" data-rng="rs"></div>
  <div class="btns"><button type="button">Button</button><button type="button" class="ghost">Button</button><span class="chip">Chip</span></div><div class="bar g"><i style="width:60%"></i></div></div>
@@ -766,6 +784,7 @@ document.addEventListener('submit',e=>{
  if(id==='fLists'){S.lists=S.lists||{};Object.keys(LDEF).forEach(k=>{const a=document.getElementById('l_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean);if(a.length&&a.join('|')!==LDEF[k].join('|'))S.lists[k]=[...new Set(a)];else delete S.lists[k]});go();toast('Lists saved.')}
  if(id==='fMv'){S.myVerses=S.myVerses||[];S.myVerses.push({id:uid(),ref:val('mvR'),text:$('#mvT').value.trim()});go();toast('Verse added.')}
  if(id==='fNt'){const n=NT();['bills','tasks','dates','cycle','verse','checkin','habits'].forEach(k=>{n[k]=$('#n_'+k).checked;const t=$('#n_'+k+'T');if(t&&t.value)n[k+'T']=t.value});go();toast('Notification settings saved.')}
+ if(id==='fGf'){const n=val('gfN').replace(/[^A-Za-z0-9 ]/g,'').replace(/\s+/g,' ').trim();if(!n)return;D_()[val('gfK')]=n.replace(/\b\w/g,c=>c.toUpperCase());go();toast('Font set. If it looks unchanged, check the spelling on fonts.google.com.')}
  if(id==='fName'){S.name=val('nm')||'Sheila';go();toast('Name updated.')}
  if(id==='fRes'){const f=$('#rF').files[0],apply=txt=>{try{const d=JSON.parse(txt);if(typeof d!=='object'||!d)throw 0;S=Object.assign(DEF(),d);if(!S.reading||!S.reading.done)S.reading={plan:'gospels',done:{}};go();toast('Data restored!')}catch(x){toast('That backup isn\u2019t valid.')}};if(f){const rd=new FileReader();rd.onload=()=>apply(rd.result);rd.readAsText(f)}else if(val('rT'))apply(val('rT'));else toast('No backup provided.')}
 });
@@ -778,6 +797,7 @@ document.addEventListener('click',e=>{
  if(a==='mvdel'){ask('Delete this verse?',()=>{S.myVerses=S.myVerses.filter(v=>v.id!==id);go()});return}
  if(a==='rmdel'){ask('Delete this reminder?',()=>{S.rems=S.rems.filter(x=>x.id!==id);go()});return}
  if(a==='dpreset'){const d=D_(),p=PRESETS[id];d.preset=id;d.colors=p[1]?Object.assign({},p[1]):null;if(!d.colors)applyTheme();go();return}
+ if(a==='dfont'){D_()[b.dataset.k]=id;go();toast('Font changed to '+id+'.');return}
  if(a==='dpicdel'){D_()[id]='';go();return}
  if(a==='dcvdel'){delete D_().covers[id];go();return}
  if(a==='dreset'){ask('Reset colors, fonts, pictures and shape to the default design?',()=>{const t=S.design&&S.design.title;S.design=DDEF();applyTheme();go()});return}

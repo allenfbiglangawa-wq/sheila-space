@@ -170,6 +170,7 @@ nav.sub a.on{background:var(--roseBg);color:var(--ink);border-color:var(--rose)}
 [hidden]{display:none!important}
 #auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .authbox{width:100%;max-width:420px;background:var(--paper);border:1px solid var(--line);border-radius:calc(var(--rs,1)*22px);padding:clamp(22px,5vw,34px);display:flex;flex-direction:column;gap:14px}
+.authbox .logoimg{width:120px;height:120px;align-self:center;margin-bottom:-6px}
 .authbox .logo{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--roseBg);display:grid;place-items:center;font-family:var(--fh);font-size:32px}
 .authbox h1{font-size:36px}
 .chk{display:flex!important;align-items:center;gap:10px;color:var(--ink)!important;font-size:15px!important}
@@ -189,6 +190,7 @@ body.hasbg .card,body.hasbg .stat,body.hasbg .tile,body.hasbg .week,body.hasbg .
 .banner:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgb(0 0 0/.55),rgb(0 0 0/0) 65%)}
 .banner>*{position:relative;z-index:1}
 .banner h1{color:#fff}
+.avatar.islogo{border:0;background:none;width:44px;height:44px}
 .avatar{width:var(--av,38px);height:var(--av,38px);border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--paper);background:var(--paper2)}
 .cover{height:clamp(110px,18vw,190px);border-radius:calc(var(--rs,1)*18px);background:center/cover no-repeat;margin-bottom:18px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
@@ -532,7 +534,7 @@ function applyDesign(){
  st.setProperty('--rs',String(d.rs));st.setProperty('--glass',d.glass+'%');
  const app=$('#app');if(app)app.style.zoom=d.size==='1'?'':d.size;
  const bi=$('#bgimg');if(d.bg){bi.hidden=false;bi.style.backgroundImage="url('"+d.bg+"')";document.body.classList.add('hasbg')}else{bi.hidden=true;bi.style.backgroundImage='';document.body.classList.remove('hasbg')}
- const av=$('#brandAv');if(av){if(d.avatar){av.src=d.avatar;av.hidden=false}else{av.hidden=true;av.removeAttribute('src')}}
+ const av=$('#brandAv');if(av){av.src=d.avatar||'icons/logo-mark.png';av.hidden=false;av.classList.toggle('islogo',!d.avatar)}
  const tc=document.querySelectorAll('meta[name=theme-color]');tc.forEach(m=>m.setAttribute('content',d.colors?d.colors.bg:(m.media.includes('dark')?'#1c1713':'#ebe1d3')))}
 function curColors(){const d=D_();if(d.colors)return d.colors;const pr=document.createElement('span');document.body.appendChild(pr);const h=v=>{pr.style.color='var('+v+')';const m=getComputedStyle(pr).color.match(/\d+(\.\d+)?/g)||[0,0,0];return '#'+m.slice(0,3).map(x=>Math.round(+x).toString(16).padStart(2,'0')).join('')};const o={bg:h('--bg'),paper:h('--paper'),ink:h('--ink'),rose:h('--rose'),sage:h('--sage')};pr.remove();return o}
 function shrinkTo(file,max,q,cb){const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};im.onerror=()=>toast('Couldn’t read that photo.');im.src=rd.result};rd.readAsDataURL(file)}
@@ -966,7 +968,7 @@ async function enterApp(remember){setTimeout(()=>{lastSig='';syncReminders()},15
 function oldLocal(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 
 const AV={};
-const card=(t,body)=>`<div class="authbox"><div class="logo">S</div><h1>${t}</h1>${body}</div>`;
+const card=(t,body)=>`<div class="authbox"><img class="logoimg" src="icons/logo.png" alt="Sheila's Space logo"><h1>${t}</h1>${body}</div>`;
 const field=(id,l,type='text',extra='')=>`<div><label for="${id}">${l}</label><input id="${id}" type="${type}" ${extra}></div>`;
 AV.login=()=>card('Welcome back',`<form id="aLogin" class="stack">${field('lE','Email','email','autocomplete="username" required')}${field('lP','Password','password','autocomplete="current-password" required')}<label class="chk"><input type="checkbox" id="lR" checked>Keep me signed in on this device</label><button>Log in</button><p class="aerr" id="aErr"></p></form><div class="alinks"><a href="#" data-av="forgot">Forgot password?</a><a href="#" data-av="signup">Create an account</a></div>`);
 AV.signup=()=>card('Create your account',`<form id="aSignup" class="stack">${field('sN','Your name','text','required maxlength="40"')}${field('sE','Email','email','autocomplete="username" required')}${field('sP','Password (at least 8 characters)','password','autocomplete="new-password" minlength="8" required')}${field('sP2','Confirm password','password','autocomplete="new-password" required')}${field('sC','Invite code','text','required autocapitalize="characters" placeholder="XXXX-XXXX-XXXX"')}${oldLocal()?'<label class="chk"><input type="checkbox" id="sI" checked>Bring over the entries already saved on this device</label>':''}<button>Create account</button><p class="aerr" id="aErr"></p></form><div class="alinks"><a href="#" data-av="login">I already have an account</a></div>`);
